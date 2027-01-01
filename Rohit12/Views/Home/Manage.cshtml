@@ -2,3 +2,20 @@
 @{
     ViewData["Title"] = "Manage";
 }
+<div class="container mt-4">
+    <div class="align-items-center">
+        <h2>Manage</h2>
+        @if(TempData["success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["success"]
+            </div>
+        }
+        @if(TempData["error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["error"]
+            </div>
+        }
+    </div>
+</div>
