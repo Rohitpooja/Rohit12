@@ -37,18 +37,19 @@ namespace Rohit12.Controllers
             }
             return View(result);
         }
-        public async Task<IActionResult> AddStudent()
+        [HttpGet]
+        public async Task<IActionResult> AddRegister()
         {
             LoadStudents();
             return View();
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddStudent(Register objRegister, IFormFile image)
+        public async Task<IActionResult> AddRegister(Register objRegister, IFormFile? image)
         {
             if (!ModelState.IsValid)
             {
-                TempData["error"] = "Please enter all required fields.";
+                TempData["error"] = "Please all required fields.";
                 return View(objRegister);
             }
             string imageName = string.Empty;
@@ -71,17 +72,17 @@ namespace Rohit12.Controllers
                     }
                 }
                 objRegister.StudentImage = imageName;
-                int Response = await _registerRepo.AddRegister(objRegister);
-                if(Response == 1)
+                int response = await _registerRepo.AddRegister(objRegister);
+                if (response == 1)
                 {
-                    TempData["success"] = "Registration successfull!";
+                    TempData["success"] = "Registration successfully!";
                     return RedirectToAction("Manage");
                 }
                 if(imagePath != null && System.IO.File.Exists(imagePath))
                 {
-                    System.IO.File.Create(imagePath);
+                    System.IO.File.Exists(imagePath);
                 }
-                TempData["error"] = Response == -2 ? "Mobile already exists" : "Unable to register";
+                TempData["error"] = response == 2 ? "Mobile or Email Already Exists" : "Unable to Register";
                 return View(objRegister);
             }
             catch(Exception ex)
