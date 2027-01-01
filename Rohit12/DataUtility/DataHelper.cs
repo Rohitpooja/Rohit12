@@ -51,13 +51,50 @@ namespace Rohit12.DataUtility
             DataTable dt = new DataTable();
             try
             {
-
+                using SqlConnection conn = new SqlConnection(GetConnectionString());
+                using(SqlCommand cmd = new SqlCommand(procName, conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Clear();
+                    foreach(SqlParameter param in procParams)
+                    {
+                        cmd.Parameters.Add(param);
+                    }
+                    await conn.OpenAsync();
+                    SqlDataReader reader = await cmd.ExecuteReaderAsync();
+                    dt.Load(reader);
+                }
             }
             catch(Exception ex)
             {
                 dt = null;
             }
             return dt;
+        }
+        public async Task<DataSet> GetDataSetAsync(string procName, SqlParameter[] procParams)
+        {
+            DataSet ds = new DataSet();
+            try
+            {
+                using SqlConnection conn = new SqlConnection(GetConnectionString());
+                using(SqlCommand cmd = new SqlCommand(procName, conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Clear();
+                    SqlDataAdapter adr = new SqlDataAdapter(cmd);
+                    foreach (SqlParameter param in procParams)
+                    {
+                        cmd.Parameters.Add(param);
+                    }
+                    await conn.OpenAsync();
+                    await Task.Run(() => adr.Fill(ds));
+                }
+            }
+            catch(Exception ex)
+            {
+                ds = null;
+            }
+            return ds;
         }
     }
 }
