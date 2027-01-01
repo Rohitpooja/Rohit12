@@ -48,11 +48,11 @@ namespace Rohit12.Controllers
         {
             if (!ModelState.IsValid)
             {
-                TempData["error"] = "Please fill all required fields.";
+                TempData["error"] = "Please enter all required fields.";
                 return View(objRegister);
             }
-            string? imageName = string.Empty;
-            string? imagePath = string.Empty;
+            string imageName = string.Empty;
+            string imagePath = string.Empty;
             try
             {
                 if(image != null && image.Length > 0)
@@ -71,18 +71,17 @@ namespace Rohit12.Controllers
                     }
                 }
                 objRegister.StudentImage = imageName;
-                int response = await _registerRepo.AddRegister(objRegister);
-                if(response == 1)
+                int Response = await _registerRepo.AddRegister(objRegister);
+                if(Response == 1)
                 {
                     TempData["success"] = "Registration successfull!";
-                    return RedirectToAction("Index");
+                    return RedirectToAction("Manage");
                 }
                 if(imagePath != null && System.IO.File.Exists(imagePath))
                 {
-                    System.IO.File.Delete(imagePath);
+                    System.IO.File.Create(imagePath);
                 }
-                TempData["error"] = response == -2 ? "The mobile number is already registered" : "Unable to register";
-                LoadCourses();
+                TempData["error"] = Response == -2 ? "Mobile already exists" : "Unable to register";
                 return View(objRegister);
             }
             catch(Exception ex)
